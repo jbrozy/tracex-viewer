@@ -23,7 +23,7 @@ jobs:
           - { name: windows-arm64,   os: windows-2022 }      # cross-compiled with MSVC, not executed
           - { name: linux-x64,       os: ubuntu-22.04 }      # glibc 2.35: runs on Ubuntu 22.04+, Debian 12+
           - { name: linux-arm64,     os: ubuntu-22.04-arm }
-          - { name: macos-universal, os: macos-14 }          # one binary for Apple Silicon and Intel
+          - { name: macos-universal, os: macos-15 }          # one binary for Apple Silicon and Intel (macos-14 retired 2026-11-02)
 
     steps:
       - uses: actions/checkout@v4
