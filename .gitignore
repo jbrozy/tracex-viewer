@@ -1,0 +1,94 @@
+# ---------------------------------------------------------------
+# TraceX Viewer
+# ---------------------------------------------------------------
+
+# Build output (CMake, make)
+build/
+build-*/
+cmake-build-*/
+out/
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+cmake_install.cmake
+compile_commands.json
+_deps/
+Testing/
+install_manifest.txt
+CTestTestfile.cmake
+
+# raylib, fetched by the Makefile
+third_party/
+
+# Binaries in the project root (make)
+/tracex_viewer
+/gen_trx
+*.exe
+*.out
+*.app/
+
+# Objects, libraries, debug symbols
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exp
+*.ilk
+*.pdb
+*.dSYM/
+*.su
+*.gcno
+*.gcda
+
+# Packages produced by the CI steps or by hand
+/tracex-viewer-*/
+*.zip
+*.tar.gz
+*.7z
+
+# Trace files: real captures can contain project data, keep only the sample
+*.trx
+!beispiel.trx
+
+# Screenshots written by tracex_viewer --screenshot
+/*.png
+
+# Editors and IDEs
+.vscode/
+!.vscode/extensions.json
+.idea/
+.vs/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+.cache/
+.clangd/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# OS files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Crash dumps
+core
+core.*
+*.dmp
