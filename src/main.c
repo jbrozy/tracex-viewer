@@ -1805,7 +1805,6 @@ int main(int argc, char **argv)
             if (dropped.count > 0) snprintf(app.pending, sizeof app.pending, "%s", dropped.paths[0]);
             UnloadDroppedFiles(dropped);
         }
-        if (mrelease() && app.drag_mode != 1) app.drag_mode = 0;
 
         handle_keys();          /* zuerst, damit Esc/Enter in einem Feld nicht zusaetzlich Filter loescht */
         handle_hz_input();
@@ -1851,7 +1850,11 @@ int main(int argc, char **argv)
             draw_tabs(tabs);
             if (dw) draw_details((Rectangle){ lower.x + lower.width, lower_y, dw, lower_h });
         }
-        if (app.drag_mode == 1 && mrelease()) app.drag_mode = 0;
+        /* Ziehen erst am Ende des Frames beenden: Bei einem Trackpad-Tipp kommen Druecken und
+         * Loslassen im selben Frame, das Ziehen startet also erst nach der Loslassen-Pruefung.
+         * Ausserdem endet es immer, wenn die Taste nicht mehr gehalten wird, damit kein
+         * verpasstes Loslassen die Bedienelemente sperrt. */
+        if (app.drag_mode && (mrelease() || !IsMouseButtonDown(MOUSE_BUTTON_LEFT))) app.drag_mode = 0;
 
         if (app.loaded) {
             if (app.view_start != app.last_start || app.view_span != app.last_span) {

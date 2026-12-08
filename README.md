@@ -4,7 +4,18 @@ Ein Viewer für ThreadX-Trace-Dateien (`.trx`, erzeugt mit `tx_trace_enable` und
 
 ## Bauen
 
-**Fertige Builds**: Die GitHub-Actions-Pipeline (`.github/workflows/build.yml`) baut bei jedem Push für Windows x64, x86 und ARM64, Linux x64 und ARM64 sowie macOS (eine Universal-Binary für Apple Silicon und Intel). Die Archive liegen im jeweiligen Workflow-Lauf unter „Artifacts“. Bei einem Tag `v*` (z. B. `git tag v1.0.0 && git push --tags`) hängt die Pipeline sie zusätzlich an ein GitHub-Release.
+**Fertige Builds**: Die GitHub-Actions-Pipeline (`.github/workflows/build.yml`) baut bei jedem Push und Pull Request für Windows x64, x86 und ARM64, Linux x64 und ARM64 sowie macOS (eine Universal-Binary für Apple Silicon und Intel). Die Archive liegen im jeweiligen Workflow-Lauf unter „Artifacts“.
+
+**Releases** (unter „Releases“ im Repository):
+
+- **Versioniert:** Ein Tag `v*` erzeugt ein Release mit diesem Namen, automatischen Release Notes und allen sechs Archiven. Tags mit Bindestrich (z. B. `v1.2.0-rc1`) werden als Pre-Release markiert.
+  ```sh
+  git tag v1.0.0
+  git push origin v1.0.0
+  ```
+- **Nightly:** Jeder Push auf den Default-Branch ersetzt das Pre-Release `nightly` durch den neuesten Stand.
+
+Ein Release entsteht nur, wenn alle sechs Builds durchlaufen. Wird ein Workflow für einen bestehenden Tag erneut ausgeführt, ersetzt er die Archive im Release.
 
 **Mit CMake** (alle Plattformen, unter Windows mit Visual Studio 2022):
 

@@ -14,6 +14,13 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
+# Statische MSVC-Laufzeit (/MT) fuer ALLE Ziele, auch raylib und GLFW: keine VC++-Redistributable
+# noetig, und keine gemischten /MD-/MT-Objekte (sonst LNK2019 __imp_... beim Linken).
+# raylib setzt cmake_minimum_required(3.5); ohne den Policy-Default ignoriert es die Variable.
+set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+set(USE_MSVC_RUNTIME_LIBRARY_DLL OFF CACHE BOOL "" FORCE)
+
 include(FetchContent)
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
@@ -37,8 +44,6 @@ foreach(t tracex_viewer gen_trx)
     # /utf-8: Quelltext und Umlaute in der Oberflaeche sind UTF-8
     target_compile_options(${t} PRIVATE /utf-8 /W3)
     target_compile_definitions(${t} PRIVATE _CRT_SECURE_NO_WARNINGS)
-    # statische C-Laufzeit: keine VC++-Redistributable auf dem Zielrechner noetig
-    set_property(TARGET ${t} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
   else()
     target_compile_options(${t} PRIVATE -Wall -Wextra)
   endif()
