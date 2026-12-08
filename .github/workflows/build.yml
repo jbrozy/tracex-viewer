@@ -62,7 +62,7 @@ jobs:
           fi
           cp README.md "$dist/"
           cp fonts/OFL.txt "$dist/LICENSE-JetBrainsMono.txt"
-          [ -f beispiel.trx ] && cp beispiel.trx "$dist/"
+          [ -f example.trx ] && cp example.trx "$dist/"
           echo "DIST=$dist" >> "$GITHUB_ENV"
 
       - name: Smoke test

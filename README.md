@@ -1,109 +1,127 @@
 # TraceX Viewer
 
-Ein Viewer für ThreadX-Trace-Dateien (`.trx`, erzeugt mit `tx_trace_enable` und als Speicherabzug gesichert). Er ist in C geschrieben und nutzt raylib.
+A viewer for ThreadX trace files (`.trx`, recorded with `tx_trace_enable` and saved as a memory dump). It is written in C and uses raylib.
 
-## Bauen
+## Building
 
-**Fertige Builds**: Die GitHub-Actions-Pipeline (`.github/workflows/build.yml`) baut bei jedem Push und Pull Request für Windows x64, x86 und ARM64, Linux x64 und ARM64 sowie macOS (eine Universal-Binary für Apple Silicon und Intel). Die Archive liegen im jeweiligen Workflow-Lauf unter „Artifacts“.
+**Prebuilt binaries**: The GitHub Actions pipeline (`.github/workflows/build.yml`) builds every push and pull request for Windows x64, x86 and ARM64, Linux x64 and ARM64, and macOS (one universal binary for Apple Silicon and Intel). The archives are under "Artifacts" in each workflow run.
 
-**Releases** (unter „Releases“ im Repository):
+**Releases** (under "Releases" in the repository):
 
-- **Versioniert:** Ein Tag `v*` erzeugt ein Release mit diesem Namen, automatischen Release Notes und allen sechs Archiven. Tags mit Bindestrich (z. B. `v1.2.0-rc1`) werden als Pre-Release markiert.
+- **Versioned:** A `v*` tag creates a release with that name, generated release notes and all six archives. Tags with a hyphen (e.g. `v1.2.0-rc1`) are marked as pre-releases.
   ```sh
   git tag v1.0.0
   git push origin v1.0.0
   ```
-- **Nightly:** Jeder Push auf den Default-Branch ersetzt das Pre-Release `nightly` durch den neuesten Stand.
+- **Nightly:** Every push to the default branch replaces the `nightly` pre-release with the latest state.
 
-Ein Release entsteht nur, wenn alle sechs Builds durchlaufen. Wird ein Workflow für einen bestehenden Tag erneut ausgeführt, ersetzt er die Archive im Release.
+A release is only created when all six builds succeed. Re-running a workflow for an existing tag replaces the archives in that release.
 
-**Mit CMake** (alle Plattformen, unter Windows mit Visual Studio 2022):
+**With CMake** (all platforms, on Windows with Visual Studio 2022):
 
 ```sh
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-**Mit make** (macOS, Linux):
+**With make** (macOS, Linux):
 
 ```sh
 make
 ```
 
-Beide holen raylib 5.5 von GitHub und linken es statisch. Das braucht `git` und einen C-Compiler, auf dem Mac also die Xcode Command Line Tools. Unter Linux kommen die X11/OpenGL-Header dazu (`libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`). Statisch deshalb, weil auf macOS „Tippen zum Klicken“ auf dem Trackpad Drücken und Loslassen im selben Frame liefert und raylib solche Klicks verliert (raylib-Issue #4749). Der Viewer hängt sich vor raylibs GLFW-Maus-Callback, und an GLFW kommt er nur bei statisch gelinktem raylib.
+Both fetch raylib 5.5 from GitHub and link it statically. This needs `git` and a C compiler, on the Mac the Xcode Command Line Tools. Linux also needs the X11/OpenGL headers (`libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`). raylib is linked statically because "tap to click" on a macOS trackpad delivers press and release in the same frame, and raylib loses such clicks (raylib issue #4749). The viewer hooks in front of raylib's GLFW mouse callback, and it can only reach GLFW when raylib is linked statically.
 
-Die macOS-Builds aus der Pipeline sind nicht signiert. Beim ersten Start blockiert macOS sie, das hebt `xattr -d com.apple.quarantine tracex_viewer gen_trx` auf.
+The macOS builds from the pipeline are not signed. macOS blocks them on first launch; `xattr -d com.apple.quarantine tracex_viewer gen_trx` lifts that.
 
-JetBrains Mono (OFL-Lizenz, siehe `fonts/OFL.txt`) ist über `src/fonts_embedded.h` in die Binärdatei eingebettet. Der Viewer läuft also aus jedem Ordner.
+JetBrains Mono (OFL licence, see `fonts/OFL.txt`) is embedded in the binary through `src/fonts_embedded.h`, so the viewer runs from any folder.
 
-## Starten
+## Running
 
 ```sh
-./tracex_viewer datei.trx               # Zeiten in Ticks
-./tracex_viewer datei.trx --hz 200M     # Takt der Zeitquelle angeben → Zeiten in s/ms/µs
-./tracex_viewer datei.trx --zeit        # feste Zeitachse
-./tracex_viewer datei.trx --sequenz     # feste Sequenzachse
-./tracex_viewer datei.trx --hell        # helles Theme (gf2 "Classic")
+./tracex_viewer file.trx                # times in ticks
+./tracex_viewer file.trx --hz 200M      # clock of the time source → times in s/ms/µs
+./tracex_viewer file.trx --time         # fixed time axis
+./tracex_viewer file.trx --sequence     # fixed sequence axis
+./tracex_viewer file.trx --light        # light theme (gf2 "Classic")
 ```
 
-Du kannst Dateien auch ins Fenster ziehen.
+You can also drop files into the window.
 
-Zum Ausprobieren erzeugt `make beispiel` eine synthetische `beispiel.trx` mit 6 Threads, ISRs, Queues, Mutex, Semaphore, Pools und einem übergelaufenen Ringpuffer. Mit `./gen_trx -b` entsteht eine Big-Endian-Datei.
+To try it out, `make example` writes a synthetic `example.trx` with 6 threads, ISRs, queues, a mutex, a semaphore, pools and a wrapped ring buffer. `./gen_trx -b` writes a big-endian file.
 
-## Zeiten
+## Times
 
-Die Zeitstempel im Trace sind Zählerstände der Zeitquelle `TX_TRACE_TIME_SOURCE`, meist der DWT-Zykluszähler. Wie schnell dieser Zähler läuft, steht nicht in der Datei. Den Takt gibst du selbst an:
+The timestamps in the trace are counter values of the time source `TX_TRACE_TIME_SOURCE`, usually the DWT cycle counter. How fast this counter runs is not stored in the file, so you enter the clock yourself:
 
-- in der Werkzeugleiste im Feld **Takt**: anklicken, z. B. `200 MHz`, `200M`, `200000000` oder `32,768 kHz` eintippen, Enter übernimmt, Esc verwirft, ein leeres Feld zeigt wieder Ticks,
-- oder beim Start mit `--hz`, in denselben Schreibweisen.
+- in the **Clock** field in the toolbar: click it, type e.g. `200 MHz`, `200M`, `200000000` or `32.768 kHz`, Enter applies, Esc discards, and an empty field goes back to ticks,
+- or at startup with `--hz`, in the same notations.
 
-Ohne Takt rechnet der Viewer in Ticks. Sind alle Zeitstempel gleich (z. B. 0, weil der DWT-Zähler nicht eingeschaltet war) oder zählen sie nur 1, 2, 3 (`TX_TRACE_TIME_SOURCE` nicht definiert), bleibt er auf der Sequenzachse und sagt das in der Statuszeile.
+Commas are read as digit grouping (`200,000,000`). Without a clock the viewer works in ticks. If all timestamps are equal (e.g. 0 because the DWT counter was not enabled) or only count 1, 2, 3 (`TX_TRACE_TIME_SOURCE` not defined), it stays on the sequence axis and says so in the status bar.
 
-**CPU-Zeit**: Wer zwischen zwei Events die CPU hat, folgt aus dem nächsten Thread, den ThreadX mitschreibt (THREAD_SUSPEND/RESUME: Info 4, TIME_SLICE: Info 1, RELINQUISH: Info 2; 0 = Leerlauf). Die Balken in der Zeitleiste und die Prozentwerte zeigen diese CPU-Zeit, der Leerlauf steht in der Statistik. Events im Interrupt-Kontext haben ohne ISR_ENTER/ISR_EXIT keine messbare Dauer.
+**CPU time**: Who has the CPU between two events follows from the next thread that ThreadX records (THREAD_SUSPEND/RESUME: info 4, TIME_SLICE: info 1, RELINQUISH: info 2; 0 = idle). The bars in the timeline and the percentages show this CPU time; idle time is in Statistics. Events in interrupt context have no measurable duration without ISR_ENTER/ISR_EXIT.
 
-## Achse: Auto, Zeit, Sequenz
+## Axis: Auto, Time, Sequence
 
-**Auto** ist der Standard. Nach jedem Zoomen oder Verschieben misst der Viewer, sobald die Ansicht 0,35 s ruht, wie viele der sichtbaren Events auf der Zeitachse weniger als 3 Pixel Abstand hätten:
+**Auto** is the default. After each zoom or pan, once the view has rested for 0.35 s, the viewer measures how many of the visible events would be less than 3 pixels apart on the time axis:
 
-- Bei mehr als 45 % schaltet er auf die **Sequenzachse**, weil dort jedes Event gleich viel Platz bekommt (typisch für die Gesamtansicht oder Interrupt-Bursts).
-- Bei weniger als 20 % schaltet er zurück auf die **Zeitachse**, auf der echte Laufzeiten sichtbar werden.
+- Above 45 % it switches to the **sequence axis**, where every event gets the same space (typical for the full view or interrupt bursts).
+- Below 20 % it switches back to the **time axis**, where real run times become visible.
 
-Durch den Abstand zwischen den beiden Schwellen springt die Achse nicht hin und her. Beim Wechsel bleibt der sichtbare Event-Bereich gleich. Oben links in der Zeitleiste steht, welche Achse gerade aktiv ist, mit „(auto)“, wenn sie automatisch gewählt wurde.
+The gap between the two thresholds keeps the axis from flipping back and forth. On a switch the visible event range stays the same. The top left of the timeline shows which axis is active, with "(auto)" when it was chosen automatically.
 
-## Was angezeigt wird
+## What is shown
 
-- **Zeitleiste**: Pro Thread gibt es eine Spur, dazu je eine für Interrupt und Initialisierung. Die Balken zeigen, welcher Thread gerade die CPU hat. ▲/▼ markieren Resume und Suspend des betroffenen Threads. Darüber zeigt eine Übersichtsleiste die Event-Dichte über den ganzen Trace; ein Klick oder Ziehen dort springt an die Stelle.
-- **Ereignisse**: Die Tabelle zeigt alle Events. Objektadressen in den Info-Feldern erscheinen als Namen. Ein Klick auf einen Namen filtert nach diesem Objekt. Rechts stehen die Details mit benannten Info-Feldern, Thread-Zuständen und Wait-Optionen.
-- **Objekte**: Die Tabelle zeigt die Objekt-Registry. Ein Klick filtert die Events.
-- **Statistik**: Hier stehen die CPU-Zeit je Kontext mit Leerlauf und die Häufigkeit je Event-Typ. Ein Klick filtert.
+- **Timeline**: There is one lane per thread, plus one each for interrupt and initialization. The bars show which thread has the CPU. ▲/▼ mark resume and suspend of the affected thread. Above it, an overview strip shows the event density across the whole trace; clicking or dragging there jumps to that point.
+- **Events**: The table shows all events. Object addresses in the info fields appear as names. Clicking a name filters by that object. The details on the right show named info fields, thread states and wait options.
+- **Objects**: The table shows the object registry. A click filters the events.
+- **Statistics**: CPU time per context including idle, and the count per event type. A click filters.
+- **Metrics**: These values apply to the selected range, or to the whole trace when nothing is selected.
+  - Duration and number of events.
+  - Context switches in total, as a rate and as a mean interval, plus how many of them come from idle and how often the CPU goes idle.
+  - Interrupts in total and as a rate.
+  - Idle share, with its longest period.
+  - Per thread: CPU time, share, how often it gets the CPU, and its longest uninterrupted run.
 
-## Bedienung
+## Selecting a range
 
-Alle Tastenkürzel zeigt auch der Dialog hinter „Tasten F1“ oben rechts.
+- Drag with the mouse button held on the time ruler (the scale above the lanes), or Shift+drag in the lanes.
+- The edges of a selected range can be grabbed on the ruler and moved. Dragging past the edge of the timeline scrolls the view along.
+- On the sequence axis the range snaps to whole events.
+- The ruler shows the duration of the range and its context switches; the status bar also shows the rate.
+- A click on the ruler or Esc clears the range. "Zoom to range" in the Metrics tab fits the view to it.
 
-| Eingabe | Wirkung |
+A **context switch** is counted when the scheduler gives the CPU to a different thread (same scheduler model as for CPU time). An event is in the range if it lies after its start and before its end. Time between two events counts proportionally. Rates are per second, per million ticks without a clock, and per 1,000 events without a time source. Interrupts are counted at ISR_ENTER when the trace contains it, otherwise at each change into interrupt context.
+
+## Controls
+
+The "Keys F1" dialog at the top right lists all shortcuts as well.
+
+| Input | Action |
 |---|---|
-| Mausrad über der Zeitleiste | Zoom um den Mauszeiger |
-| Shift + Mausrad / Ziehen | verschieben |
-| Klick auf Event / Tabellenzeile | auswählen |
-| Klick auf Spurname | nur diesen Kontext in der Tabelle |
-| ↑ ↓ ← →, Bild ↑/↓ | vorheriges/nächstes Event (im Filter) |
-| Z | auf Auswahl zoomen |
-| Pos1 | ganzen Trace zeigen |
-| M | Achse: Auto, Zeit, Sequenz |
-| `/` oder Strg/Cmd+F | Suche (Event-Name, Thread, Objektname) |
-| Esc | Filter und Suche zurücksetzen |
-| 1 / 2 / 3 | Tabs |
-| T | helles oder dunkles Theme |
-| F1 | Tastenkürzel |
+| Mouse wheel over the timeline | zoom around the pointer |
+| Drag, Shift + mouse wheel | pan |
+| Drag on the time ruler, Shift + drag in the lanes | select a range for the metrics |
+| Click on the time ruler | clear the range |
+| Click on an event / table row | select |
+| Click on a lane name | only this context in the table |
+| ↑ ↓ ← →, Page Up/Down | previous/next event (within the filter) |
+| Z | zoom to the selected event |
+| Home | show the whole trace |
+| M | axis: auto, time, sequence |
+| `/` or Ctrl/Cmd+F | search (event name, thread, object name) |
+| Esc | clear the range, then filter and search |
+| 1 / 2 / 3 / 4 | tabs |
+| T | light or dark theme |
+| F1 | keyboard shortcuts |
 
-## Gestaltung
+## Design
 
-- **Optik nach gf2**, dem GDB-Frontend von nakst: Die Farben stammen aus `uiThemeDark` und `uiThemeClassic` in `luigi2.h`. Flache Panels mit 1-px-Kanten, eingerastete Umschalter in der Auswahlfarbe, Zahlen und Namen in den Syntaxfarben von gf2. Abweichung im dunklen Theme: Der gedimmte Text ist aufgehellt (`#A0A6AB` statt `#787D81`), damit er 4,5:1 Kontrast erreicht.
-- **Schrift**: JetBrains Mono in einer Größe, eingebettet und gezeichnet mit raylibs `DrawTextEx`. Die Schrift wird in physischen Pixeln geladen (Retina: doppelt). raylib schneidet die Zeichenbreite auf ganze Pixel ab; den Rest gleicht der Viewer über den Zeichenabstand aus, ebenfalls in ganzen Pixeln. Spaltenbreiten sind in Zeichen angegeben.
+- **Look based on gf2**, nakst's GDB frontend: the colours come from `uiThemeDark` and `uiThemeClassic` in `luigi2.h`. Flat panels with 1 px edges, latched toggles in the selection colour, numbers and names in the gf2 syntax colours. One change in the dark theme: dimmed text is lightened (`#A0A6AB` instead of `#787D81`) to reach a 4.5:1 contrast.
+- **Font**: JetBrains Mono at a single size, embedded and drawn with raylib's `DrawTextEx`. The font is loaded in physical pixels (Retina: doubled). raylib truncates the character advance to whole pixels; the viewer gives the remainder back as character spacing, also in whole pixels. Column widths are given in characters.
 
 ## Format
 
-`src/trx.c` liest den Control-Header (`TXTB`, die Byte-Reihenfolge wird daran erkannt), die Objekt-Registry (16 Byte + Namenslänge je Eintrag) und den Ringpuffer (32 Byte je Event, der älteste Eintrag steht bei `buffer_current`). Die Event-IDs und die Bedeutung der Info-Felder folgen `tx_trace.h`. Unbekannte IDs werden roh angezeigt, IDs ab 4096 als `USER_<id>`. Zeitstempel werden mit `timer_valid_mask` entrollt, ein 32-Bit-Überlauf ist also kein Problem.
+`src/trx.c` reads the control header (`TXTB`, which also gives the byte order), the object registry (16 bytes plus the name length per entry) and the ring buffer (32 bytes per event, the oldest entry is at `buffer_current`). Event IDs and the meaning of the info fields follow `tx_trace.h`. Unknown IDs are shown raw, IDs from 4096 up as `USER_<id>`. Timestamps are unwrapped with `timer_valid_mask`, so a 32-bit counter overflow is not a problem.
 
-Einschränkung: Events von NetX, FileX und USBX werden nur mit ihrer ID angezeigt, ohne Namen.
+Limitation: NetX, FileX and USBX events are shown by their ID only, without a name.

@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* ---------- Eventnamen (Event-IDs aus tx_trace.h) ---------- */
+/* ---------- Event names (event IDs from tx_trace.h) ---------- */
 
 typedef struct {
     uint32_t    id;
@@ -13,99 +13,99 @@ typedef struct {
 } EventDef;
 
 static const EventDef EVENT_DEFS[] = {
-    {1,   "THREAD_RESUME",        {"Thread", "Vorheriger Zustand", "Stack-Pointer", "Nächster Thread"}},
-    {2,   "THREAD_SUSPEND",       {"Thread", "Neuer Zustand", "Stack-Pointer", "Nächster Thread"}},
-    {3,   "ISR_ENTER",            {"Stack-Pointer", "ISR-Nummer", "Systemzustand", "Preempt-Disable"}},
-    {4,   "ISR_EXIT",             {"Stack-Pointer", "ISR-Nummer", "Systemzustand", "Preempt-Disable"}},
-    {5,   "TIME_SLICE",           {"Nächster Thread", "Systemzustand", "Preempt-Disable", "Stack-Pointer"}},
+    {1,   "THREAD_RESUME",        {"Thread", "Previous state", "Stack pointer", "Next thread"}},
+    {2,   "THREAD_SUSPEND",       {"Thread", "New state", "Stack pointer", "Next thread"}},
+    {3,   "ISR_ENTER",            {"Stack pointer", "ISR number", "System state", "Preempt disable"}},
+    {4,   "ISR_EXIT",             {"Stack pointer", "ISR number", "System state", "Preempt disable"}},
+    {5,   "TIME_SLICE",           {"Next thread", "System state", "Preempt disable", "Stack pointer"}},
     {6,   "RUNNING",              {0, 0, 0, 0}},
 
-    {10,  "BLOCK_ALLOCATE",       {"Block-Pool", "Speicher", "Wait-Option", "Freie Blöcke"}},
-    {11,  "BLOCK_POOL_CREATE",    {"Block-Pool", "Pool-Start", "Anzahl Blöcke", "Blockgröße"}},
-    {12,  "BLOCK_POOL_DELETE",    {"Block-Pool", "Stack-Pointer", 0, 0}},
-    {13,  "BLOCK_POOL_INFO_GET",  {"Block-Pool", 0, 0, 0}},
-    {14,  "BLOCK_POOL_PERF_INFO_GET", {"Block-Pool", 0, 0, 0}},
+    {10,  "BLOCK_ALLOCATE",       {"Block pool", "Memory", "Wait option", "Free blocks"}},
+    {11,  "BLOCK_POOL_CREATE",    {"Block pool", "Pool start", "Block count", "Block size"}},
+    {12,  "BLOCK_POOL_DELETE",    {"Block pool", "Stack pointer", 0, 0}},
+    {13,  "BLOCK_POOL_INFO_GET",  {"Block pool", 0, 0, 0}},
+    {14,  "BLOCK_POOL_PERF_INFO_GET", {"Block pool", 0, 0, 0}},
     {15,  "BLOCK_POOL_PERF_SYS_INFO_GET", {0, 0, 0, 0}},
-    {16,  "BLOCK_POOL_PRIORITIZE",{"Block-Pool", "Suspendiert", "Stack-Pointer", 0}},
-    {17,  "BLOCK_RELEASE",        {"Block-Pool", "Speicher", "Suspendiert", "Stack-Pointer"}},
+    {16,  "BLOCK_POOL_PRIORITIZE",{"Block pool", "Suspended", "Stack pointer", 0}},
+    {17,  "BLOCK_RELEASE",        {"Block pool", "Memory", "Suspended", "Stack pointer"}},
 
-    {20,  "BYTE_ALLOCATE",        {"Byte-Pool", "Speicher", "Angefordert", "Wait-Option"}},
-    {21,  "BYTE_POOL_CREATE",     {"Byte-Pool", "Pool-Start", "Poolgröße", "Stack-Pointer"}},
-    {22,  "BYTE_POOL_DELETE",     {"Byte-Pool", "Stack-Pointer", 0, 0}},
-    {23,  "BYTE_POOL_INFO_GET",   {"Byte-Pool", 0, 0, 0}},
-    {24,  "BYTE_POOL_PERF_INFO_GET", {"Byte-Pool", 0, 0, 0}},
+    {20,  "BYTE_ALLOCATE",        {"Byte pool", "Memory", "Requested", "Wait option"}},
+    {21,  "BYTE_POOL_CREATE",     {"Byte pool", "Pool start", "Pool size", "Stack pointer"}},
+    {22,  "BYTE_POOL_DELETE",     {"Byte pool", "Stack pointer", 0, 0}},
+    {23,  "BYTE_POOL_INFO_GET",   {"Byte pool", 0, 0, 0}},
+    {24,  "BYTE_POOL_PERF_INFO_GET", {"Byte pool", 0, 0, 0}},
     {25,  "BYTE_POOL_PERF_SYS_INFO_GET", {0, 0, 0, 0}},
-    {26,  "BYTE_POOL_PRIORITIZE", {"Byte-Pool", "Suspendiert", "Stack-Pointer", 0}},
-    {27,  "BYTE_RELEASE",         {"Byte-Pool", "Speicher", "Suspendiert", "Freie Bytes"}},
+    {26,  "BYTE_POOL_PRIORITIZE", {"Byte pool", "Suspended", "Stack pointer", 0}},
+    {27,  "BYTE_RELEASE",         {"Byte pool", "Memory", "Suspended", "Free bytes"}},
 
-    {30,  "EVENT_FLAGS_CREATE",   {"Event-Flags", "Stack-Pointer", 0, 0}},
-    {31,  "EVENT_FLAGS_DELETE",   {"Event-Flags", "Stack-Pointer", 0, 0}},
-    {32,  "EVENT_FLAGS_GET",      {"Event-Flags", "Angefragte Flags", "Aktuelle Flags", "Get-Option"}},
-    {33,  "EVENT_FLAGS_INFO_GET", {"Event-Flags", 0, 0, 0}},
-    {34,  "EVENT_FLAGS_PERF_INFO_GET", {"Event-Flags", 0, 0, 0}},
+    {30,  "EVENT_FLAGS_CREATE",   {"Event flags", "Stack pointer", 0, 0}},
+    {31,  "EVENT_FLAGS_DELETE",   {"Event flags", "Stack pointer", 0, 0}},
+    {32,  "EVENT_FLAGS_GET",      {"Event flags", "Requested flags", "Current flags", "Get option"}},
+    {33,  "EVENT_FLAGS_INFO_GET", {"Event flags", 0, 0, 0}},
+    {34,  "EVENT_FLAGS_PERF_INFO_GET", {"Event flags", 0, 0, 0}},
     {35,  "EVENT_FLAGS_PERF_SYS_INFO_GET", {0, 0, 0, 0}},
-    {36,  "EVENT_FLAGS_SET",      {"Event-Flags", "Zu setzende Flags", "Set-Option", "Suspendiert"}},
-    {37,  "EVENT_FLAGS_SET_NOTIFY", {"Event-Flags", 0, 0, 0}},
+    {36,  "EVENT_FLAGS_SET",      {"Event flags", "Flags to set", "Set option", "Suspended"}},
+    {37,  "EVENT_FLAGS_SET_NOTIFY", {"Event flags", 0, 0, 0}},
 
-    {40,  "INTERRUPT_CONTROL",    {"Neue Interrupt-Maske", "Stack-Pointer", 0, 0}},
+    {40,  "INTERRUPT_CONTROL",    {"New interrupt mask", "Stack pointer", 0, 0}},
 
-    {50,  "MUTEX_CREATE",         {"Mutex", "Vererbung", "Stack-Pointer", 0}},
-    {51,  "MUTEX_DELETE",         {"Mutex", "Stack-Pointer", 0, 0}},
-    {52,  "MUTEX_GET",            {"Mutex", "Wait-Option", "Besitzer", "Besitzzähler"}},
+    {50,  "MUTEX_CREATE",         {"Mutex", "Inherit", "Stack pointer", 0}},
+    {51,  "MUTEX_DELETE",         {"Mutex", "Stack pointer", 0, 0}},
+    {52,  "MUTEX_GET",            {"Mutex", "Wait option", "Owner", "Owner count"}},
     {53,  "MUTEX_INFO_GET",       {"Mutex", 0, 0, 0}},
     {54,  "MUTEX_PERF_INFO_GET",  {"Mutex", 0, 0, 0}},
     {55,  "MUTEX_PERF_SYS_INFO_GET", {0, 0, 0, 0}},
-    {56,  "MUTEX_PRIORITIZE",     {"Mutex", "Suspendiert", "Stack-Pointer", 0}},
-    {57,  "MUTEX_PUT",            {"Mutex", "Besitzer", "Besitzzähler", "Stack-Pointer"}},
+    {56,  "MUTEX_PRIORITIZE",     {"Mutex", "Suspended", "Stack pointer", 0}},
+    {57,  "MUTEX_PUT",            {"Mutex", "Owner", "Owner count", "Stack pointer"}},
 
-    {60,  "QUEUE_CREATE",         {"Queue", "Nachrichtengröße", "Queue-Start", "Queuegröße"}},
-    {61,  "QUEUE_DELETE",         {"Queue", "Stack-Pointer", 0, 0}},
-    {62,  "QUEUE_FLUSH",          {"Queue", "Stack-Pointer", 0, 0}},
-    {63,  "QUEUE_FRONT_SEND",     {"Queue", "Quelle", "Wait-Option", "Eingereiht"}},
+    {60,  "QUEUE_CREATE",         {"Queue", "Message size", "Queue start", "Queue size"}},
+    {61,  "QUEUE_DELETE",         {"Queue", "Stack pointer", 0, 0}},
+    {62,  "QUEUE_FLUSH",          {"Queue", "Stack pointer", 0, 0}},
+    {63,  "QUEUE_FRONT_SEND",     {"Queue", "Source", "Wait option", "Enqueued"}},
     {64,  "QUEUE_INFO_GET",       {"Queue", 0, 0, 0}},
     {65,  "QUEUE_PERF_INFO_GET",  {"Queue", 0, 0, 0}},
     {66,  "QUEUE_PERF_SYS_INFO_GET", {0, 0, 0, 0}},
-    {67,  "QUEUE_PRIORITIZE",     {"Queue", "Suspendiert", "Stack-Pointer", 0}},
-    {68,  "QUEUE_RECEIVE",        {"Queue", "Ziel", "Wait-Option", "Eingereiht"}},
-    {69,  "QUEUE_SEND",           {"Queue", "Quelle", "Wait-Option", "Eingereiht"}},
+    {67,  "QUEUE_PRIORITIZE",     {"Queue", "Suspended", "Stack pointer", 0}},
+    {68,  "QUEUE_RECEIVE",        {"Queue", "Destination", "Wait option", "Enqueued"}},
+    {69,  "QUEUE_SEND",           {"Queue", "Source", "Wait option", "Enqueued"}},
     {70,  "QUEUE_SEND_NOTIFY",    {"Queue", 0, 0, 0}},
 
-    {80,  "SEMAPHORE_CEILING_PUT",{"Semaphore", "Zähler", "Suspendiert", "Obergrenze"}},
-    {81,  "SEMAPHORE_CREATE",     {"Semaphore", "Startwert", "Stack-Pointer", 0}},
-    {82,  "SEMAPHORE_DELETE",     {"Semaphore", "Stack-Pointer", 0, 0}},
-    {83,  "SEMAPHORE_GET",        {"Semaphore", "Wait-Option", "Zähler", "Stack-Pointer"}},
+    {80,  "SEMAPHORE_CEILING_PUT",{"Semaphore", "Count", "Suspended", "Ceiling"}},
+    {81,  "SEMAPHORE_CREATE",     {"Semaphore", "Initial count", "Stack pointer", 0}},
+    {82,  "SEMAPHORE_DELETE",     {"Semaphore", "Stack pointer", 0, 0}},
+    {83,  "SEMAPHORE_GET",        {"Semaphore", "Wait option", "Count", "Stack pointer"}},
     {84,  "SEMAPHORE_INFO_GET",   {"Semaphore", 0, 0, 0}},
     {85,  "SEMAPHORE_PERF_INFO_GET", {"Semaphore", 0, 0, 0}},
     {86,  "SEMAPHORE_PERF_SYS_INFO_GET", {0, 0, 0, 0}},
-    {87,  "SEMAPHORE_PRIORITIZE", {"Semaphore", "Suspendiert", "Stack-Pointer", 0}},
-    {88,  "SEMAPHORE_PUT",        {"Semaphore", "Zähler", "Suspendiert", "Obergrenze"}},
+    {87,  "SEMAPHORE_PRIORITIZE", {"Semaphore", "Suspended", "Stack pointer", 0}},
+    {88,  "SEMAPHORE_PUT",        {"Semaphore", "Count", "Suspended", "Ceiling"}},
     {89,  "SEMAPHORE_PUT_NOTIFY", {"Semaphore", 0, 0, 0}},
 
-    {100, "THREAD_CREATE",        {"Thread", "Priorität", "Stack-Pointer", "Stackgröße"}},
-    {101, "THREAD_DELETE",        {"Thread", "Stack-Pointer", 0, 0}},
-    {102, "THREAD_ENTRY_EXIT_NOTIFY", {"Thread", "Thread-Zustand", 0, 0}},
+    {100, "THREAD_CREATE",        {"Thread", "Priority", "Stack pointer", "Stack size"}},
+    {101, "THREAD_DELETE",        {"Thread", "Stack pointer", 0, 0}},
+    {102, "THREAD_ENTRY_EXIT_NOTIFY", {"Thread", "Thread state", 0, 0}},
     {103, "THREAD_IDENTIFY",      {0, 0, 0, 0}},
-    {104, "THREAD_INFO_GET",      {"Thread", "Thread-Zustand", 0, 0}},
-    {105, "THREAD_PERF_INFO_GET", {"Thread", "Thread-Zustand", 0, 0}},
+    {104, "THREAD_INFO_GET",      {"Thread", "Thread state", 0, 0}},
+    {105, "THREAD_PERF_INFO_GET", {"Thread", "Thread state", 0, 0}},
     {106, "THREAD_PERF_SYS_INFO_GET", {0, 0, 0, 0}},
-    {107, "THREAD_PREEMPTION_CHANGE", {"Thread", "Neue Schwelle", "Alte Schwelle", "Thread-Zustand"}},
-    {108, "THREAD_PRIORITY_CHANGE", {"Thread", "Neue Priorität", "Alte Priorität", "Thread-Zustand"}},
-    {109, "THREAD_RELINQUISH",    {"Stack-Pointer", "Nächster Thread", 0, 0}},
-    {110, "THREAD_RESET",         {"Thread", "Thread-Zustand", 0, 0}},
-    {111, "THREAD_RESUME_API",    {"Thread", "Thread-Zustand", "Stack-Pointer", 0}},
-    {112, "THREAD_SLEEP",         {"Ticks", "Thread-Zustand", "Stack-Pointer", 0}},
+    {107, "THREAD_PREEMPTION_CHANGE", {"Thread", "New threshold", "Old threshold", "Thread state"}},
+    {108, "THREAD_PRIORITY_CHANGE", {"Thread", "New priority", "Old priority", "Thread state"}},
+    {109, "THREAD_RELINQUISH",    {"Stack pointer", "Next thread", 0, 0}},
+    {110, "THREAD_RESET",         {"Thread", "Thread state", 0, 0}},
+    {111, "THREAD_RESUME_API",    {"Thread", "Thread state", "Stack pointer", 0}},
+    {112, "THREAD_SLEEP",         {"Ticks", "Thread state", "Stack pointer", 0}},
     {113, "THREAD_STACK_ERROR_NOTIFY", {0, 0, 0, 0}},
-    {114, "THREAD_SUSPEND_API",   {"Thread", "Thread-Zustand", "Stack-Pointer", 0}},
-    {115, "THREAD_TERMINATE",     {"Thread", "Thread-Zustand", "Stack-Pointer", 0}},
-    {116, "THREAD_TIME_SLICE_CHANGE", {"Thread", "Neuer Time-Slice", "Alter Time-Slice", 0}},
-    {117, "THREAD_WAIT_ABORT",    {"Thread", "Thread-Zustand", 0, 0}},
+    {114, "THREAD_SUSPEND_API",   {"Thread", "Thread state", "Stack pointer", 0}},
+    {115, "THREAD_TERMINATE",     {"Thread", "Thread state", "Stack pointer", 0}},
+    {116, "THREAD_TIME_SLICE_CHANGE", {"Thread", "New time slice", "Old time slice", 0}},
+    {117, "THREAD_WAIT_ABORT",    {"Thread", "Thread state", 0, 0}},
 
-    {120, "TIME_GET",             {"Aktuelle Zeit", "Stack-Pointer", 0, 0}},
-    {121, "TIME_SET",             {"Neue Zeit", 0, 0, 0}},
+    {120, "TIME_GET",             {"Current time", "Stack pointer", 0, 0}},
+    {121, "TIME_SET",             {"New time", 0, 0, 0}},
     {122, "TIMER_ACTIVATE",       {"Timer", 0, 0, 0}},
-    {123, "TIMER_CHANGE",         {"Timer", "Start-Ticks", "Reload-Ticks", 0}},
-    {124, "TIMER_CREATE",         {"Timer", "Start-Ticks", "Reload-Ticks", "Auto-Aktivierung"}},
-    {125, "TIMER_DEACTIVATE",     {"Timer", "Stack-Pointer", 0, 0}},
+    {123, "TIMER_CHANGE",         {"Timer", "Initial ticks", "Reload ticks", 0}},
+    {124, "TIMER_CREATE",         {"Timer", "Initial ticks", "Reload ticks", "Auto activate"}},
+    {125, "TIMER_DEACTIVATE",     {"Timer", "Stack pointer", 0, 0}},
     {126, "TIMER_DELETE",         {"Timer", 0, 0, 0}},
     {127, "TIMER_INFO_GET",       {"Timer", 0, 0, 0}},
     {128, "TIMER_PERF_INFO_GET",  {"Timer", 0, 0, 0}},
@@ -152,7 +152,7 @@ int trx_event_info_is_state(uint32_t id, int field)
 {
     const char *l = trx_event_info_label(id, field);
     if (!l) return 0;
-    return strstr(l, "Zustand") != NULL && strstr(l, "System") == NULL;
+    return strstr(l, "state") != NULL && strstr(l, "System") == NULL;
 }
 
 const char *trx_obj_type_name(uint8_t type)
@@ -163,10 +163,10 @@ const char *trx_obj_type_name(uint8_t type)
     case TRX_OBJ_QUEUE:       return "Queue";
     case TRX_OBJ_SEMAPHORE:   return "Semaphore";
     case TRX_OBJ_MUTEX:       return "Mutex";
-    case TRX_OBJ_EVENT_FLAGS: return "Event-Flags";
-    case TRX_OBJ_BLOCK_POOL:  return "Block-Pool";
-    case TRX_OBJ_BYTE_POOL:   return "Byte-Pool";
-    default:                  return "Sonstiges";
+    case TRX_OBJ_EVENT_FLAGS: return "Event flags";
+    case TRX_OBJ_BLOCK_POOL:  return "Block pool";
+    case TRX_OBJ_BYTE_POOL:   return "Byte pool";
+    default:                  return "Other";
     }
 }
 
@@ -181,7 +181,7 @@ const char *trx_thread_state_name(uint32_t s)
     return NULL;
 }
 
-/* ---------- Lesen ---------- */
+/* ---------- Reading ---------- */
 
 typedef struct {
     const uint8_t *data;
@@ -223,7 +223,7 @@ const TrxObject *trx_find_object(const TrxFile *f, uint32_t address)
 const char *trx_context_name(const TrxFile *f, uint32_t context)
 {
     if (context == TRX_CTX_ISR) return "Interrupt";
-    if (context == TRX_CTX_INIT) return "Initialisierung";
+    if (context == TRX_CTX_INIT) return "Initialization";
     for (int i = 0; i < f->lane_count; i++)
         if (f->lanes[i].context == context) return f->lanes[i].name;
     return "?";
@@ -241,7 +241,7 @@ static int lane_for(TrxFile *f, uint32_t ctx, int *cap)
     memset(l, 0, sizeof(*l));
     l->context = ctx;
     if (ctx == TRX_CTX_ISR) { l->kind = 1; snprintf(l->name, sizeof l->name, "Interrupt"); }
-    else if (ctx == TRX_CTX_INIT) { l->kind = 2; snprintf(l->name, sizeof l->name, "Initialisierung"); }
+    else if (ctx == TRX_CTX_INIT) { l->kind = 2; snprintf(l->name, sizeof l->name, "Initialization"); }
     else {
         const TrxObject *o = trx_find_object(f, ctx);
         if (o && o->name[0]) snprintf(l->name, sizeof l->name, "%s", o->name);
@@ -255,15 +255,15 @@ int trx_load(const char *path, TrxFile *f)
     memset(f, 0, sizeof(*f));
 
     FILE *fp = fopen(path, "rb");
-    if (!fp) { snprintf(f->error, sizeof f->error, "Datei lässt sich nicht öffnen: %s", path); return 0; }
+    if (!fp) { snprintf(f->error, sizeof f->error, "Cannot open file: %s", path); return 0; }
     fseek(fp, 0, SEEK_END);
     long sz = ftell(fp);
     fseek(fp, 0, SEEK_SET);
-    if (sz < 48) { fclose(fp); snprintf(f->error, sizeof f->error, "Datei zu klein für einen TraceX-Header (%ld Byte)", sz); return 0; }
+    if (sz < 48) { fclose(fp); snprintf(f->error, sizeof f->error, "File too small for a TraceX header (%ld bytes)", sz); return 0; }
     uint8_t *data = malloc((size_t)sz);
     if (!data || fread(data, 1, (size_t)sz, fp) != (size_t)sz) {
         fclose(fp); free(data);
-        snprintf(f->error, sizeof f->error, "Lesefehler");
+        snprintf(f->error, sizeof f->error, "Read error");
         return 0;
     }
     fclose(fp);
@@ -274,7 +274,7 @@ int trx_load(const char *path, TrxFile *f)
         r.be = 1;
         if (rd32(&r, 0) != TRX_HEADER_ID) {
             free(data);
-            snprintf(f->error, sizeof f->error, "Keine TraceX-Datei: Header-ID 0x%08X statt 0x54585442 (\"TXTB\")", rd32(&r, 0));
+            snprintf(f->error, sizeof f->error, "Not a TraceX file: header ID 0x%08X instead of 0x54585442 (\"TXTB\")", rd32(&r, 0));
             return 0;
         }
     }
@@ -297,11 +297,11 @@ int trx_load(const char *path, TrxFile *f)
         !ptr_to_off(f, h->buffer_start, &buf_s) || !ptr_to_off(f, h->buffer_end, &buf_e) ||
         !ptr_to_off(f, h->buffer_current, &buf_c)) {
         free(data);
-        snprintf(f->error, sizeof f->error, "Header-Zeiger liegen außerhalb der Datei (Basis 0x%08X)", h->trace_base_address);
+        snprintf(f->error, sizeof f->error, "Header pointers lie outside the file (base 0x%08X)", h->trace_base_address);
         return 0;
     }
 
-    /* --- Objekt-Registry --- */
+    /* --- Object registry --- */
     size_t entry_size = 16u + h->registry_name_size;
     if (reg_e > reg_s && entry_size > 16) {
         int max = (int)((reg_e - reg_s) / entry_size);
@@ -325,10 +325,10 @@ int trx_load(const char *path, TrxFile *f)
         }
     }
 
-    /* --- Trace-Puffer (Ring): aeltester Eintrag liegt bei buffer_current --- */
+    /* --- Trace buffer (ring): the oldest entry is at buffer_current --- */
     if (buf_e <= buf_s || buf_e > f->file_size) {
         free(data);
-        snprintf(f->error, sizeof f->error, "Ungültiger Trace-Puffer");
+        snprintf(f->error, sizeof f->error, "Invalid trace buffer");
         return 0;
     }
     int slots = (int)((buf_e - buf_s) / 32);
@@ -360,14 +360,14 @@ int trx_load(const char *path, TrxFile *f)
         have_prev = 1;
         e->time = t;
     }
-    /* Ueberlauf: der Slot bei buffer_current (der naechste zu ueberschreibende) ist schon belegt */
+    /* Wrapped: the slot at buffer_current (the next one to be overwritten) is already in use */
     {
         size_t o_cur = buf_s + (size_t)cur * 32;
         f->wrapped = rd32(&r, o_cur + 8) != 0 && cur != 0;
     }
     f->total_time = f->event_count ? f->events[f->event_count - 1].time : 0;
 
-    /* --- Lanes: zuerst alle registrierten Threads, dann was in Events vorkommt --- */
+    /* --- Lanes: all registered threads first, then whatever appears in events --- */
     for (int i = 0; i < f->object_count; i++)
         if (f->objects[i].type == TRX_OBJ_THREAD) lane_for(f, f->objects[i].address, &lane_cap);
     for (int i = 0; i < f->event_count; i++) {
@@ -380,7 +380,7 @@ int trx_load(const char *path, TrxFile *f)
                 if (f->objects[j].address == e->info[k]) { f->objects[j].ref_count++; break; }
         }
     }
-    /* Interrupt und Init ans Ende */
+    /* Interrupt and init go last */
     for (int pass = 0; pass < 2; pass++) {
         int kind = pass == 0 ? 2 : 1;
         for (int i = 0; i < f->lane_count; i++) {
@@ -395,13 +395,13 @@ int trx_load(const char *path, TrxFile *f)
         for (int l = 0; l < f->lane_count; l++)
             if (f->lanes[l].context == f->events[i].context) { f->events[i].lane = l; break; }
 
-    /* Scheduler-Modell: wer hat zwischen Event i und i+1 die CPU?
-     * ThreadX schreibt den naechsten Thread mit (0 = Leerlauf):
-     *   THREAD_SUSPEND / THREAD_RESUME: Info 4, TIME_SLICE: Info 1, RELINQUISH: Info 2.
-     * Events im ISR-Kontext haben ohne ISR_ENTER/EXIT keine Dauer: die Zeit danach gehoert
-     * dem Thread, den der Scheduler nach dem Interrupt fortsetzt. */
+    /* Scheduler model: who has the CPU between event i and i+1?
+     * ThreadX records the next thread (0 = idle):
+     *   THREAD_SUSPEND / THREAD_RESUME: info 4, TIME_SLICE: info 1, RELINQUISH: info 2.
+     * Events in ISR context have no duration without ISR_ENTER/EXIT: the time after them
+     * belongs to the thread the scheduler resumes after the interrupt. */
     {
-        uint32_t run = 0;   /* 0 = Leerlauf */
+        uint32_t run = 0;   /* 0 = idle */
         for (int i = 0; i < f->event_count; i++) {
             TrxEvent *e = &f->events[i];
             int isr = e->context == TRX_CTX_ISR;
@@ -420,7 +420,7 @@ int trx_load(const char *path, TrxFile *f)
             TrxEvent *e = &f->events[i];
             e->owner = e->owner_ctx ? lane_for(f, e->owner_ctx, &lane_cap) : -1;
         }
-        /* lane_for kann neue Threads angelegt haben: Interrupt/Init wieder ans Ende */
+        /* lane_for may have added new threads: move interrupt/init back to the end */
         for (int pass = 0; pass < 2; pass++) {
             int kind = pass == 0 ? 2 : 1;
             for (int i = 0; i < f->lane_count - 1; i++) {
@@ -451,7 +451,7 @@ int trx_load(const char *path, TrxFile *f)
 
     free(data);
     if (f->event_count == 0) {
-        snprintf(f->error, sizeof f->error, "Trace-Puffer enthält keine Events (%d Slots)", slots);
+        snprintf(f->error, sizeof f->error, "Trace buffer contains no events (%d slots)", slots);
     }
     return 1;
 }

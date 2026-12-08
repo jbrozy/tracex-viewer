@@ -1,10 +1,10 @@
 /*
- * gen_trx.c - erzeugt eine synthetische TraceX-Datei zum Testen des Viewers.
+ * gen_trx.c - writes a synthetic TraceX file for testing the viewer.
  *
- *   gen_trx [-o datei.trx] [-s slots] [-n events] [-b]
- *     -s  Groesse des Ringpuffers in Eintraegen (Standard 4096)
- *     -n  Anzahl erzeugter Events (Standard 6000, > slots erzeugt einen Ueberlauf)
- *     -b  Big-Endian schreiben
+ *   gen_trx [-o file.trx] [-s slots] [-n events] [-b]
+ *     -s  size of the ring buffer in entries (default 4096)
+ *     -n  number of events to generate (default 6000, more than slots makes the buffer wrap)
+ *     -b  write big-endian
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -71,7 +71,7 @@ static void ev(uint32_t ctx, uint32_t prio, uint32_t id, uint32_t a, uint32_t b,
 
 int main(int argc, char **argv)
 {
-    const char *out = "beispiel.trx";
+    const char *out = "example.trx";
     int n = 6000;
     slots = 4096;
     for (int i = 1; i < argc; i++) {
@@ -79,7 +79,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "-s") && i + 1 < argc) slots = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-n") && i + 1 < argc) n = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-b")) big_endian = 1;
-        else { fprintf(stderr, "Aufruf: %s [-o datei.trx] [-s slots] [-n events] [-b]\n", argv[0]); return 1; }
+        else { fprintf(stderr, "Usage: %s [-o file.trx] [-s slots] [-n events] [-b]\n", argv[0]); return 1; }
     }
     if (slots < 16) slots = 16;
     srand(42);
@@ -90,7 +90,7 @@ int main(int argc, char **argv)
     size_t buf_end = buf_start + (size_t)slots * 32;
     buf = calloc(1, buf_end);
 
-    /* Registry; leere Eintraege sind "available" = 1 */
+    /* Registry; empty entries have "available" = 1 */
     int nobj = (int)(sizeof objs / sizeof objs[0]);
     for (int i = 0; i < REG_SLOTS; i++) {
         size_t o = reg_start + (size_t)i * entry;
@@ -100,10 +100,10 @@ int main(int argc, char **argv)
         strncpy((char *)buf + o + 16, objs[i].name, NAME_SIZE - 1);
     }
 
-    now = 0xFFFF0000u; /* Zeitstempel laeuft im Trace ueber */
+    now = 0xFFFF0000u; /* the timestamp wraps around during the trace */
     int count = 0;
 
-    /* Initialisierung */
+    /* Initialization */
     for (int i = 0; i < nobj && count < n; i++, count++) {
         now += 40 + rnd(30);
         uint32_t id = objs[i].type == 1 ? 100 : objs[i].type == 3 ? 60 : objs[i].type == 4 ? 81 :
@@ -119,7 +119,7 @@ int main(int argc, char **argv)
         now += 20 + rnd(400);
 
         if (r < 18) {
-            /* Timer- oder CAN-Interrupt weckt einen Thread */
+            /* timer or CAN interrupt wakes a thread */
             uint32_t isr = rnd(2) ? 15 : 36;
             uint32_t sp = 0x20008F00 - rnd(64) * 4;
             ev(CTX_ISR, 1, 3, sp, isr, 1, 0); count++;
@@ -134,7 +134,7 @@ int main(int argc, char **argv)
             ev(CTX_ISR, 1, 4, sp, isr, 1, 0); count++;
             if (objs[woken].p1 < objs[run].p1) { now += 2; ev(OBJ(woken), objs[woken].p1, 6, 0, 0, 0, 0); count++; run = woken; }
         } else if (r < 40) {
-            /* Thread blockiert und gibt ab */
+            /* thread blocks and yields */
             int next = (int)rnd(T_COUNT);
             if (next == run) next = (next + 1) % T_COUNT;
             uint32_t state = run == T_CANRX ? 5 : run == T_SENSOR ? 6 : run == T_LOGGER ? 5 : 4;
@@ -193,7 +193,7 @@ int main(int argc, char **argv)
     if (!fp) { perror(out); return 1; }
     fwrite(buf, 1, buf_end, fp);
     fclose(fp);
-    printf("%s: %d Events geschrieben, %d Slots, %s\n", out, count, slots, big_endian ? "Big-Endian" : "Little-Endian");
+    printf("%s: wrote %d events, %d slots, %s\n", out, count, slots, big_endian ? "big-endian" : "little-endian");
     free(buf);
     return 0;
 }

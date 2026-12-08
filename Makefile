@@ -1,14 +1,14 @@
 # TraceX Viewer
-#   make            holt beim ersten Mal raylib 5.5 (GitHub), baut es statisch, dann tracex_viewer und gen_trx
-#   make beispiel   erzeugt beispiel.trx zum Ausprobieren
-#   make RAYLIB_DIR=/pfad/zu/raylib/src   eigenes raylib verwenden (muss libraylib.a enthalten)
+#   make            fetches raylib 5.5 (GitHub) the first time, builds it statically, then tracex_viewer and gen_trx
+#   make example    writes example.trx to try things out
+#   make RAYLIB_DIR=/path/to/raylib/src   use your own raylib (must contain libraylib.a)
 #
-# raylib wird statisch gelinkt, weil der Viewer sich vor raylibs GLFW-Maus-Callback haengt
-# (macOS-Trackpad-Taps). Homebrew-raylib versteckt die GLFW-Funktionen und reicht dafuer nicht.
+# raylib is linked statically because the viewer hooks in front of raylib's GLFW mouse callback
+# (macOS trackpad taps). Homebrew's raylib hides the GLFW functions and is not enough for that.
 
 CC      ?= cc
 CFLAGS  ?= -O2 -Wall -Wextra -std=c99 -D_DEFAULT_SOURCE
-# raylib ist statisch gelinkt: GLFW-Funktionen fuer den Trackpad-Klick-Fix sind erreichbar
+# raylib is linked statically: the GLFW functions for the trackpad click fix are reachable
 VIEWER_DEFS := -DTRX_GLFW_HOOK=1
 UNAME   := $(shell uname -s)
 
@@ -42,13 +42,13 @@ tracex_viewer: src/main.c src/trx.c src/trx.h src/fonts_embedded.h $(RAYLIB_LIB)
 gen_trx: tools/gen_trx.c
 	$(CC) $(CFLAGS) -o $@ tools/gen_trx.c
 
-beispiel: gen_trx
-	./gen_trx -o beispiel.trx
+example: gen_trx
+	./gen_trx -o example.trx
 
 clean:
-	rm -f tracex_viewer gen_trx beispiel.trx
+	rm -f tracex_viewer gen_trx example.trx
 
 distclean: clean
 	rm -rf third_party
 
-.PHONY: all beispiel clean distclean
+.PHONY: all example clean distclean

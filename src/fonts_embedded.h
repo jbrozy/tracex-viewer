@@ -1,4 +1,4 @@
-/* Automatisch erzeugt aus fonts/JetBrainsMono-Regular.ttf und -Bold.ttf (SIL Open Font License, siehe fonts/OFL.txt). */
+/* Generated from fonts/JetBrainsMono-Regular.ttf and -Bold.ttf (SIL Open Font License, see fonts/OFL.txt). */
 #ifndef FONTS_EMBEDDED_H
 #define FONTS_EMBEDDED_H
 

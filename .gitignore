@@ -52,7 +52,7 @@ third_party/
 
 # Trace files: real captures can contain project data, keep only the sample
 *.trx
-!beispiel.trx
+!example.trx
 
 # Screenshots written by tracex_viewer --screenshot
 /*.png
