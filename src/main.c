@@ -238,6 +238,24 @@ static void fmt_time(char *out, size_t n, double ticks)
     snprintf(out, n, "%s%s", ticks < 0 ? "-" : "", g);
 }
 
+/* delta between events: always in µs with a clock, so values in a column compare at a glance */
+static void fmt_delta(char *out, size_t n, double ticks)
+{
+    if (g_hz <= 0) {
+        char t[48];
+        fmt_time(t, sizeof t, ticks);
+        snprintf(out, n, "+%s", t);
+        return;
+    }
+    double us = ticks / g_hz * 1e6;
+    unsigned long long ip = (unsigned long long)us;
+    int frac = (int)llround((us - (double)ip) * 100);
+    if (frac >= 100) { ip++; frac -= 100; }
+    char g[40];
+    fmt_grouped(g, sizeof g, ip);
+    snprintf(out, n, "+%s.%02d µs", g, frac);
+}
+
 static int str_icontains(const char *hay, const char *needle)
 {
     if (!needle[0]) return 1;
@@ -1504,7 +1522,7 @@ static void draw_events_table(Rectangle r)
 {
     TrxFile *f = &app.f;
     Col cols[] = {
-        { "#", 6 }, { g_hz > 0 ? "Time" : "Ticks", 12 }, { "Delta", 11 },
+        { "#", 6 }, { g_hz > 0 ? "Time" : "Ticks", 12 }, { "Delta", 14 },
         { "Context", 14 }, { "Event", 24 },
         { "Info 1", 12 }, { "Info 2", 12 }, { "Info 3", 12 }, { "Info 4", 12 },
     };
@@ -1551,9 +1569,9 @@ static void draw_events_table(Rectangle r)
         text_clip(buf, cx + PAD, yy, col_w(&cols[1]) - PAD, c_num); cx += col_w(&cols[1]);
         if (ei > 0) {
             char d[80];
-            fmt_time(buf, sizeof buf, (double)(e->time - f->events[ei - 1].time));
-            snprintf(d, sizeof d, "+%s", buf);
-            text_clip(d, cx + PAD, yy, col_w(&cols[2]) - PAD, c_dim);
+            fmt_delta(d, sizeof d, (double)(e->time - f->events[ei - 1].time));
+            float dx = cx + col_w(&cols[2]) - PAD - text_w(d);   /* right-aligned: digits line up */
+            text_clip(d, fmaxf(dx, cx + PAD), yy, col_w(&cols[2]) - PAD, c_dim);
         }
         cx += col_w(&cols[2]);
         DrawRectangle((int)(cx + PAD), (int)(y + ROW / 2 - 4), 8, 8, lane_color(e->lane));
@@ -1647,8 +1665,7 @@ static void draw_details(Rectangle r)
     snprintf(buf, sizeof buf, "%s%s", t, g_hz > 0 ? "" : " ticks");
     kv(x, &y, w, "time", buf, T->num);
     if (app.sel > 0) {
-        fmt_time(t, sizeof t, (double)(e->time - f->events[app.sel - 1].time));
-        snprintf(buf, sizeof buf, "+%s", t);
+        fmt_delta(buf, sizeof buf, (double)(e->time - f->events[app.sel - 1].time));
         kv(x, &y, w, "delta", buf, T->num);
     }
     snprintf(buf, sizeof buf, "0x%08X", e->raw_timestamp);
